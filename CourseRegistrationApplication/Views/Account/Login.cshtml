@@ -1,0 +1,246 @@
+@model CourseRegistrationApplication.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập — CourseReg</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        :root { --primary:#4f46e5; --accent:#06b6d4; }
+        * { box-sizing: border-box; margin: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c4a6e 100%);
+            display: flex; align-items: center; justify-content: center;
+            padding: 1rem;
+        }
+
+        /* ── Card ─────────────────────────────────────────── */
+        .auth-card {
+            background: #fff;
+            border-radius: 1.25rem;
+            box-shadow: 0 25px 60px rgba(0,0,0,.35);
+            width: 100%; max-width: 440px;
+            overflow: hidden;
+        }
+
+        /* ── Header gradient ──────────────────────────────── */
+        .auth-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            padding: 2rem; text-align: center; color: #fff;
+        }
+        .auth-header .logo-icon {
+            width: 60px; height: 60px;
+            background: rgba(255,255,255,.2); border-radius: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.75rem; margin: 0 auto 1rem;
+        }
+
+        /* ── Body ─────────────────────────────────────────── */
+        .auth-body { padding: 2rem; }
+
+        /* ── Form controls ────────────────────────────────── */
+        .form-label { font-weight: 600; font-size: .875rem; color: #374151; }
+        .form-control {
+            border-radius: .625rem; border: 1.5px solid #e2e8f0;
+            font-size: .9rem; padding: .65rem 1rem;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+        }
+        .input-group-text {
+            background: #f8fafc; border: 1.5px solid #e2e8f0;
+            border-right: none; border-radius: .625rem 0 0 .625rem; color: #94a3b8;
+        }
+        .input-group .form-control { border-left: none; border-radius: 0 .625rem .625rem 0; }
+
+        /* ── Primary button ───────────────────────────────── */
+        .btn-auth {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none; color: #fff; font-weight: 700;
+            border-radius: .625rem; padding: .75rem; font-size: 1rem; width: 100%;
+            transition: opacity .2s, transform .2s;
+        }
+        .btn-auth:hover { opacity: .9; transform: translateY(-1px); color: #fff; }
+
+        /* ── Google button ────────────────────────────────── */
+        .btn-google {
+            display: flex; align-items: center; justify-content: center; gap: .625rem;
+            width: 100%; padding: .7rem 1rem;
+            background: #fff; color: #374151;
+            border: 1.5px solid #e2e8f0; border-radius: .625rem;
+            font-weight: 600; font-size: .9rem;
+            transition: background .2s, box-shadow .2s, transform .2s;
+            cursor: pointer; text-decoration: none;
+        }
+        .btn-google:hover {
+            background: #f8fafc;
+            box-shadow: 0 4px 16px rgba(0,0,0,.12);
+            transform: translateY(-1px);
+            color: #1e293b;
+        }
+        .btn-google svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+        /* ── Divider ──────────────────────────────────────── */
+        .divider {
+            display: flex; align-items: center; gap: .75rem;
+            color: #94a3b8; font-size: .8rem; margin: 1.25rem 0;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px; background: #e2e8f0;
+        }
+
+        /* ── Link ─────────────────────────────────────────── */
+        .text-link { color: var(--primary); font-weight: 600; text-decoration: none; }
+        .text-link:hover { text-decoration: underline; }
+
+        /* ── Alert ────────────────────────────────────────── */
+        .auth-alert {
+            border-radius: .625rem; font-size: .875rem;
+            border-left: 4px solid; padding: .75rem 1rem;
+        }
+
+        /* ── Responsive: mobile nhỏ ───────────────────────── */
+        @@media (max-width: 480px) {
+            .auth-header { padding: 1.5rem; }
+            .auth-body { padding: 1.5rem; }
+            .auth-header .logo-icon { width: 50px; height: 50px; font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="auth-card">
+
+    <!-- Header -->
+    <div class="auth-header">
+        <div class="logo-icon"><i class="bi bi-mortarboard-fill"></i></div>
+        <h1 class="h4 fw-bold mb-1">Chào mừng trở lại!</h1>
+        <p class="mb-0 opacity-75 small">Đăng nhập để tiếp tục sử dụng hệ thống</p>
+    </div>
+
+    <div class="auth-body">
+
+        @* TempData alerts *@
+        @if (TempData["Error"] != null)
+        {
+            <div class="auth-alert alert-danger mb-3">
+                <i class="bi bi-x-circle-fill me-2"></i>@TempData["Error"]
+            </div>
+        }
+        @if (TempData["Success"] != null)
+        {
+            <div class="auth-alert alert-success mb-3">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+            </div>
+        }
+
+        @* Validation errors *@
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+        {
+            <div class="auth-alert alert-danger mb-3" style="border-color:#ef4444">
+                <div asp-validation-summary="All" class="mb-0 small"></div>
+            </div>
+        }
+
+        <!-- ① Đăng nhập bằng Google -->
+        <form asp-action="ExternalLogin" asp-route-returnUrl="@ViewBag.ReturnUrl"
+              method="post" class="mb-0">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="provider" value="Google" />
+            <button type="submit" class="btn-google mb-3">
+                <!-- Google logo SVG -->
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                <span>Đăng nhập bằng Google</span>
+            </button>
+        </form>
+
+        <div class="divider">hoặc đăng nhập bằng email</div>
+
+        <!-- ② Form đăng nhập email/password -->
+        <form asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post" novalidate>
+            @Html.AntiForgeryToken()
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                    <input asp-for="Email" type="email" class="form-control"
+                           placeholder="example@email.com" autocomplete="email" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Mật khẩu</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input asp-for="Password" type="password" class="form-control"
+                           placeholder="••••••••" autocomplete="current-password" id="pwInput" />
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            style="border:1.5px solid #e2e8f0; border-left:none; border-radius:0 .625rem .625rem 0"
+                            onclick="togglePw()">
+                        <i class="bi bi-eye-fill" id="eyeIcon"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <!-- Remember me -->
+            <div class="form-check mb-4">
+                <input asp-for="RememberMe" class="form-check-input" type="checkbox" />
+                <label asp-for="RememberMe" class="form-check-label small">Ghi nhớ đăng nhập</label>
+            </div>
+
+            <button type="submit" class="btn-auth mb-3">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
+            </button>
+        </form>
+
+        <!-- Links -->
+        <div class="text-center small text-muted">
+            Chưa có tài khoản?
+            <a asp-action="Register" class="text-link ms-1">Đăng ký ngay</a>
+        </div>
+        <div class="text-center mt-2">
+            <a href="/" class="text-muted small">
+                <i class="bi bi-house me-1"></i>Về trang chủ
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePw() {
+    const input = document.getElementById('pwInput');
+    const icon  = document.getElementById('eyeIcon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'bi bi-eye-slash-fill';
+    } else {
+        input.type = 'password';
+        icon.className = 'bi bi-eye-fill';
+    }
+}
+</script>
+</body>
+</html>

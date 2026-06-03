@@ -1,0 +1,74 @@
+@model CourseRegistrationApplication.Models.Course
+@{
+    ViewData["Title"] = "Xóa học phần";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="admin-card border-danger" style="border-color:#fca5a5!important">
+            <div class="card-header-custom" style="background:#fff5f5; border-color:#fecaca">
+                <h5 class="text-danger mb-0">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Xác nhận xóa học phần
+                </h5>
+            </div>
+
+            <div class="p-4">
+                <!-- Thông tin học phần sẽ xóa -->
+                <div class="d-flex gap-3 align-items-start mb-4 p-3 rounded-3 bg-light">
+                    @if (!string.IsNullOrEmpty(Model.Image))
+                    {
+                        <img src="@Model.Image" alt="@Model.Name"
+                             style="width:80px; height:60px; object-fit:cover;
+                                    border-radius:.5rem; border:1px solid #e2e8f0; flex-shrink:0;"
+                             onerror="this.style.display='none'" />
+                    }
+                    else
+                    {
+                        <div style="width:80px; height:60px; flex-shrink:0;
+                                    background:linear-gradient(135deg,#4f46e5,#06b6d4);
+                                    border-radius:.5rem; display:flex; align-items:center;
+                                    justify-content:center; color:#fff; font-size:1.5rem;">
+                            <i class="bi bi-journal-richtext"></i>
+                        </div>
+                    }
+                    <div>
+                        <div class="fw-bold fs-6">@Model.Name</div>
+                        <div class="small text-muted mt-1">
+                            <i class="bi bi-person-fill me-1"></i>@Model.Lecturer
+                        </div>
+                        <div class="small text-muted">
+                            <i class="bi bi-award-fill me-1 text-warning"></i>@Model.Credits tín chỉ
+                            &nbsp;·&nbsp;
+                            <span class="badge-cat">@Model.Category?.Name</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cảnh báo -->
+                <div class="alert alert-danger d-flex align-items-start gap-2 rounded-3" role="alert">
+                    <i class="bi bi-trash3-fill fs-5 mt-1 flex-shrink-0"></i>
+                    <div>
+                        <strong>Hành động này không thể hoàn tác!</strong><br />
+                        <span class="small">
+                            Học phần sẽ bị xóa vĩnh viễn khỏi hệ thống cùng với ảnh đính kèm
+                            (nếu có). Các đăng ký liên quan sẽ ngăn không cho xóa.
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Form xác nhận xóa -->
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-x-lg me-1"></i>Hủy
+                        </a>
+                        <button type="submit" class="btn btn-danger px-5 fw-semibold">
+                            <i class="bi bi-trash3-fill me-1"></i>Xóa học phần
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

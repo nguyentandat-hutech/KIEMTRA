@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --sidebar-w: 250px;
+            --primary:   #4f46e5;
+            --primary-dk:#3730a3;
+            --accent:    #06b6d4;
+            --dark-bg:   #0f172a;
+            --dark-nav:  #1e293b;
+            --dark-hover:#334155;
+            --surface:   #f8fafc;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--surface); margin: 0; }
+
+        /* ── SIDEBAR ───────────────────────────────────── */
+        .admin-sidebar {
+            width: var(--sidebar-w);
+            min-height: 100vh;
+            background: var(--dark-bg);
+            position: fixed;
+            top: 0; left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: transform .3s ease;
+        }
+        .sidebar-brand {
+            padding: 1.5rem 1.25rem 1rem;
+            border-bottom: 1px solid #1e293b;
+        }
+        .sidebar-brand .brand-logo {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: .625rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; color: #fff;
+            flex-shrink: 0;
+        }
+        .sidebar-brand .brand-text { font-weight: 700; font-size: .95rem; color: #f1f5f9; }
+        .sidebar-brand .brand-sub  { font-size: .72rem; color: #64748b; }
+
+        .sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+        .nav-section-label {
+            font-size: .67rem; font-weight: 600;
+            letter-spacing: .08em; color: #475569;
+            padding: .75rem 1.25rem .25rem;
+            text-transform: uppercase;
+        }
+        .sidebar-link {
+            display: flex; align-items: center; gap: .625rem;
+            padding: .6rem 1.25rem;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: .875rem;
+            font-weight: 500;
+            border-radius: 0;
+            transition: background .2s, color .2s;
+            position: relative;
+        }
+        .sidebar-link i { font-size: 1rem; width: 20px; text-align: center; }
+        .sidebar-link:hover { background: var(--dark-hover); color: #f1f5f9; }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, rgba(79,70,229,.25) 0%, transparent 100%);
+            color: #a5b4fc;
+        }
+        .sidebar-link.active::before {
+            content: '';
+            position: absolute; left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--primary), var(--accent));
+            border-radius: 0 2px 2px 0;
+        }
+
+        .sidebar-footer {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid #1e293b;
+        }
+        .sidebar-footer a {
+            display: flex; align-items: center; gap: .5rem;
+            color: #64748b; font-size: .8rem; text-decoration: none;
+            transition: color .2s;
+        }
+        .sidebar-footer a:hover { color: #94a3b8; }
+
+        /* ── MAIN CONTENT ─────────────────────────────── */
+        .admin-main {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── TOPBAR ────────────────────────────────────── */
+        .admin-topbar {
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: .75rem 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .topbar-title { font-weight: 700; font-size: 1.1rem; color: #1e293b; }
+        .topbar-breadcrumb { font-size: .78rem; color: #94a3b8; }
+
+        /* ── CONTENT AREA ─────────────────────────────── */
+        .admin-content { padding: 1.75rem; flex: 1; }
+
+        /* ── ALERT (TempData) ─────────────────────────── */
+        .admin-alert {
+            border-radius: .625rem;
+            font-size: .875rem;
+            border: none;
+        }
+
+        /* ── CARDS ────────────────────────────────────── */
+        .admin-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: .875rem;
+            box-shadow: 0 1px 8px rgba(0,0,0,.05);
+        }
+        .admin-card .card-header-custom {
+            padding: 1.125rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .admin-card .card-header-custom h5 {
+            font-size: 1rem; font-weight: 700; color: #1e293b; margin: 0;
+        }
+
+        /* ── FORM ─────────────────────────────────────── */
+        .form-label { font-weight: 600; font-size: .875rem; color: #374151; }
+        .form-control, .form-select {
+            border-radius: .5rem;
+            font-size: .9rem;
+            border: 1.5px solid #e2e8f0;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+        }
+
+        /* ── TABLE ────────────────────────────────────── */
+        .admin-table th {
+            background: #f8fafc;
+            font-size: .78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: #64748b;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .admin-table td { vertical-align: middle; font-size: .875rem; }
+        .admin-table tbody tr:hover { background: #f8fafc; }
+
+        /* ── BADGE ────────────────────────────────────── */
+        .badge-cat {
+            background: #e0e7ff; color: var(--primary);
+            font-weight: 600; font-size: .72rem; padding: .3rem .65rem;
+            border-radius: .4rem;
+        }
+
+        /* ── COURSE THUMBNAIL ─────────────────────────── */
+        .course-thumb {
+            width: 56px; height: 40px;
+            object-fit: cover;
+            border-radius: .375rem;
+            border: 1px solid #e2e8f0;
+        }
+        .course-thumb-placeholder {
+            width: 56px; height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: .375rem;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: .9rem;
+        }
+
+        /* ── IMAGE PREVIEW ────────────────────────────── */
+        #imagePreview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: .625rem;
+            object-fit: cover;
+            border: 2px solid #e2e8f0;
+            display: none;
+        }
+        #imagePreview.show { display: block; }
+
+        /* ── BTN ─────────────────────────────────────── */
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none; color: #fff;
+            font-weight: 600; border-radius: .5rem;
+            transition: opacity .2s, transform .2s;
+        }
+        .btn-primary-custom:hover { opacity: .9; transform: translateY(-1px); color: #fff; }
+
+        /* ── RESPONSIVE ──────────────────────────────── */
+        @@media (max-width: 768px) {
+            .admin-sidebar { transform: translateX(-100%); }
+            .admin-sidebar.show { transform: translateX(0); }
+            .admin-main { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<aside class="admin-sidebar" id="adminSidebar">
+
+    <div class="sidebar-brand d-flex align-items-center gap-2">
+        <div class="brand-logo"><i class="bi bi-mortarboard-fill"></i></div>
+        <div>
+            <div class="brand-text">CourseReg</div>
+            <div class="brand-sub">Admin Panel</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Tổng quan</div>
+        <a href="/admin/course" class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Course" ? "active" : "")">
+            <i class="bi bi-grid-3x3-gap-fill"></i> Quản lý học phần
+        </a>
+
+        <div class="nav-section-label mt-2">Hệ thống</div>
+        <a href="#" class="sidebar-link">
+            <i class="bi bi-people-fill"></i> Quản lý người dùng
+        </a>
+        <a href="#" class="sidebar-link">
+            <i class="bi bi-tag-fill"></i> Danh mục
+        </a>
+        <a href="#" class="sidebar-link">
+            <i class="bi bi-clipboard2-data-fill"></i> Báo cáo
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="#">
+            <i class="bi bi-box-arrow-left"></i> Đăng xuất
+        </a>
+    </div>
+</aside>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<div class="admin-main">
+
+    <!-- Topbar -->
+    <header class="admin-topbar">
+        <div>
+            <button class="btn btn-sm btn-light d-md-none me-2" id="sidebarToggle">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+            <span class="topbar-title">@ViewData["Title"]</span>
+            <div class="topbar-breadcrumb">Admin · @ViewData["Title"]</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-danger-subtle text-danger fw-semibold px-3 py-2 rounded-pill">
+                <i class="bi bi-shield-fill-check me-1"></i>ADMIN
+            </span>
+        </div>
+    </header>
+
+    <!-- Content -->
+    <main class="admin-content">
+
+        @* TempData Alerts *@
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success admin-alert d-flex align-items-center gap-2 mb-4" role="alert">
+                <i class="bi bi-check-circle-fill fs-5"></i>
+                <span>@TempData["Success"]</span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger admin-alert d-flex align-items-center gap-2 mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                <span>@TempData["Error"]</span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Sidebar toggle (mobile)
+    document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+        document.getElementById('adminSidebar').classList.toggle('show');
+    });
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

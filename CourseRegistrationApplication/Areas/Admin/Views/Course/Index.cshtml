@@ -1,0 +1,155 @@
+@model List<CourseRegistrationApplication.Models.Course>
+@{
+    ViewData["Title"] = "Quản lý học phần";
+    int page       = (int)(ViewBag.Page       ?? 1);
+    int totalPages = (int)(ViewBag.TotalPages ?? 1);
+    int total      = (int)(ViewBag.Total      ?? 0);
+    string? search = ViewBag.Search as string;
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <!-- Bộ tìm kiếm -->
+    <form method="get" asp-action="Index" class="d-flex gap-2" style="min-width:260px">
+        <input type="text" name="search" value="@search"
+               class="form-control form-control-sm"
+               placeholder="Tìm theo tên, giảng viên..." />
+        <button class="btn btn-sm btn-outline-secondary" type="submit">
+            <i class="bi bi-search"></i>
+        </button>
+        @if (!string.IsNullOrEmpty(search))
+        {
+            <a asp-action="Index" class="btn btn-sm btn-outline-danger" title="Xóa tìm kiếm">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        }
+    </form>
+
+    <a asp-action="Create" class="btn btn-primary-custom px-4">
+        <i class="bi bi-plus-lg me-1"></i>Thêm học phần
+    </a>
+</div>
+
+<!-- Thống kê nhanh -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="admin-card p-3 text-center">
+            <div class="fs-3 fw-bold text-primary">@total</div>
+            <div class="small text-muted">Tổng học phần</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="admin-card p-3 text-center">
+            <div class="fs-3 fw-bold text-success">@Model.Count</div>
+            <div class="small text-muted">Trang hiện tại</div>
+        </div>
+    </div>
+</div>
+
+<!-- Bảng danh sách -->
+<div class="admin-card">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-collection-fill me-2 text-primary"></i>Danh sách học phần</h5>
+        <span class="text-muted small">Trang @(page) / @(totalPages)</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table admin-table mb-0">
+            <thead>
+                <tr>
+                    <th width="50">#</th>
+                    <th width="70">Ảnh</th>
+                    <th>Tên học phần</th>
+                    <th width="110">Danh mục</th>
+                    <th width="100">Giảng viên</th>
+                    <th width="80" class="text-center">Tín chỉ</th>
+                    <th width="130" class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                            Không tìm thấy học phần nào.
+                        </td>
+                    </tr>
+                }
+                @foreach (var course in Model)
+                {
+                    <tr>
+                        <td class="text-muted small">@course.Id</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(course.Image))
+                            {
+                                <img src="@course.Image" class="course-thumb"
+                                     alt="@course.Name"
+                                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+                                <div class="course-thumb-placeholder" style="display:none">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="course-thumb-placeholder">
+                                    <i class="bi bi-journal-richtext"></i>
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            <span class="fw-semibold">@course.Name</span>
+                        </td>
+                        <td>
+                            <span class="badge-cat">@course.Category?.Name</span>
+                        </td>
+                        <td class="text-truncate" style="max-width:120px" title="@course.Lecturer">
+                            @course.Lecturer
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-warning-subtle text-warning fw-bold">
+                                @course.Credits TC
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Edit" asp-route-id="@course.Id"
+                               class="btn btn-sm btn-outline-primary me-1" title="Chỉnh sửa">
+                                <i class="bi bi-pencil-fill"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@course.Id"
+                               class="btn btn-sm btn-outline-danger" title="Xóa">
+                                <i class="bi bi-trash3-fill"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Phân trang -->
+    @if (totalPages > 1)
+    {
+        <div class="d-flex justify-content-center py-3 border-top">
+            <nav>
+                <ul class="pagination pagination-sm mb-0 gap-1">
+                    <li class="page-item @(page <= 1 ? "disabled" : "")">
+                        <a class="page-link rounded" href="?page=@(page-1)&search=@search">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    @for (int i = Math.Max(1, page - 2); i <= Math.Min(totalPages, page + 2); i++)
+                    {
+                        <li class="page-item @(i == page ? "active" : "")">
+                            <a class="page-link rounded" href="?page=@i&search=@search">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                        <a class="page-link rounded" href="?page=@(page+1)&search=@search">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
